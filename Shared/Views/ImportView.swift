@@ -141,6 +141,11 @@ struct ImportView: View {
 		let url = request.url
 		let accessing = url.startAccessingSecurityScopedResource()
 		defer { if accessing { url.stopAccessingSecurityScopedResource() } }
+#if os(tvOS)
+		// Geen prullenbak op tvOS (importeren is daar ook niet te bereiken)
+		fileRemoved = (try? FileManager.default.removeItem(at: url)) != nil
+#else
 		fileRemoved = (try? FileManager.default.trashItem(at: url, resultingItemURL: nil)) != nil
+#endif
 	}
 }

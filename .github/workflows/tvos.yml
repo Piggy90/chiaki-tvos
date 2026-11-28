@@ -44,8 +44,10 @@ jobs:
             -configuration Release -sdk appletvos \
             CONFIGURATION_BUILD_DIR="$PWD/build/out" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            build | tee build/xcodebuild.log | grep -E "error:|warning: .*deprecated|BUILD (SUCCEEDED|FAILED)" || true
-          test -d build/out/Chiaki.app
+            build > build/xcodebuild.log 2>&1 || { grep -E "error:" build/xcodebuild.log | sort -u; exit 1; }
+          grep -E "warning:" build/xcodebuild.log | sort -u | head -40 || true
+          # Een "geslaagde" stap zonder programma in de app telt niet
+          test -x build/out/Chiaki.app/Chiaki
 
       - name: IPA maken
         run: |

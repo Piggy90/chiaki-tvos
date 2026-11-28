@@ -175,7 +175,11 @@ struct StreamView: View {
 
 	private func progress(_ text: String) -> some View {
 		VStack(spacing: 12) {
+#if os(tvOS)
+			ProgressView()
+#else
 			ProgressView().controlSize(.large)
+#endif
 			Text(text)
 		}
 		.foregroundStyle(.white)
