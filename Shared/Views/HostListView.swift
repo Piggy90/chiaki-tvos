@@ -27,14 +27,14 @@ struct HostListView: View {
 			.overlay {
 				if store.hosts.isEmpty {
 					ContentUnavailableView {
-						Label("등록된 PS5가 없습니다", systemImage: "playstation.logo")
+						Label("Nog geen PS5 toegevoegd", systemImage: "playstation.logo")
 					} description: {
-						Text("Tailscale subnet router 너머의 PS5 LAN IP를 추가하세요.")
+						Text("Voeg je PS5 toe met zijn IP-adres op het thuisnetwerk.")
 					} actions: {
-						Button("PS5 추가") { showingAdd = true }
+						Button("PS5 toevoegen") { showingAdd = true }
 #if !os(tvOS)
 						// tvOS heeft geen bestandskiezer
-						Button("chiaki-ng에서 가져오기") { showingImporter = true }
+						Button("Importeren uit chiaki-ng") { showingImporter = true }
 #endif
 					}
 				}
@@ -42,22 +42,22 @@ struct HostListView: View {
 			.navigationTitle("Chiaki")
 			.toolbar {
 				ToolbarItem(placement: .platformLeading) {
-					Button("설정", systemImage: "gearshape") { showingSettings = true }
+					Button("Instellingen", systemImage: "gearshape") { showingSettings = true }
 				}
 				ToolbarItem(placement: .primaryAction) {
 					Menu {
-						Button("IP로 추가", systemImage: "plus") { showingAdd = true }
+						Button("Toevoegen via IP", systemImage: "plus") { showingAdd = true }
 #if !os(tvOS)
-						Button("chiaki-ng에서 가져오기…", systemImage: "square.and.arrow.down") { showingImporter = true }
+						Button("Importeren uit chiaki-ng…", systemImage: "square.and.arrow.down") { showingImporter = true }
 #endif
 					} label: {
-						Label("추가", systemImage: "plus")
+						Label("Toevoegen", systemImage: "plus")
 					}
 				}
 #if os(macOS)
 				// 맥에는 당겨서 새로고침이 없다
 				ToolbarItem(placement: .primaryAction) {
-					Button("새로고침", systemImage: "arrow.clockwise") { Task { await store.refreshAll() } }
+					Button("Vernieuwen", systemImage: "arrow.clockwise") { Task { await store.refreshAll() } }
 						.keyboardShortcut("r")
 				}
 #endif
@@ -85,8 +85,8 @@ struct HostListView: View {
 				StreamView(session: session) { streaming = nil }
 					.onDisappear { Task { await store.refreshAll() } }
 			}
-			.alert("접속할 수 없습니다", isPresented: Binding { errorMessage != nil } set: { if !$0 { errorMessage = nil } }) {
-				Button("확인", role: .cancel) {}
+			.alert("Kan niet verbinden", isPresented: Binding { errorMessage != nil } set: { if !$0 { errorMessage = nil } }) {
+				Button("OK", role: .cancel) {}
 			} message: {
 				Text(errorMessage ?? "")
 			}
@@ -95,21 +95,21 @@ struct HostListView: View {
 
 	@ViewBuilder
 	private func menu(for host: ConsoleHost) -> some View {
-		Button("상태 새로고침", systemImage: "arrow.clockwise") {
+		Button("Status vernieuwen", systemImage: "arrow.clockwise") {
 			Task { await store.refresh(host) }
 		}
 		if store.registrations[host.id] != nil {
-			Button("깨우기", systemImage: "power") {
+			Button("Aanzetten", systemImage: "power") {
 				Task { _ = await store.wake(host) }
 			}
-			Button("다시 등록", systemImage: "key") { registering = host }
-			Button("등록 해제", systemImage: "key.slash", role: .destructive) {
+			Button("Opnieuw koppelen", systemImage: "key") { registering = host }
+			Button("Ontkoppelen", systemImage: "key.slash", role: .destructive) {
 				store.setRegistration(nil, for: host)
 			}
 		} else {
-			Button("등록", systemImage: "key") { registering = host }
+			Button("Koppelen", systemImage: "key") { registering = host }
 		}
-		Button("삭제", systemImage: "trash", role: .destructive) { store.remove(host) }
+		Button("Verwijderen", systemImage: "trash", role: .destructive) { store.remove(host) }
 	}
 
 	/// 탭: 미등록이면 등록, 휴식 모드면 깨운 뒤 접속, 켜져 있으면 바로 접속
@@ -160,7 +160,7 @@ private struct HostRow: View {
 				Text(host.name).font(.headline)
 				Text(host.address).font(.caption.monospaced()).foregroundStyle(.secondary)
 				if !registered {
-					Text("탭해서 등록").font(.caption).foregroundStyle(.tint)
+					Text("Klik om te koppelen").font(.caption).foregroundStyle(.tint)
 				} else if case .online(let status) = state, let app = status.runningApp {
 					Text(app).font(.caption).foregroundStyle(.secondary)
 				}
@@ -183,16 +183,16 @@ private struct StatusBadge: View {
 		case .waking:
 			HStack(spacing: 6) {
 				ProgressView()
-				badge("깨우는 중", .orange)
+				badge("Wordt aangezet", .orange)
 			}
 		case .online(let status):
 			switch status.power {
-			case .ready: badge("켜짐", .green)
-			case .standby: badge("휴식 모드", .orange)
-			case .unknown: badge("알 수 없음", .gray)
+			case .ready: badge("Aan", .green)
+			case .standby: badge("Rustmodus", .orange)
+			case .unknown: badge("Onbekend", .gray)
 			}
 		case .unreachable:
-			badge("응답 없음", .red)
+			badge("Geen antwoord", .red)
 		}
 	}
 

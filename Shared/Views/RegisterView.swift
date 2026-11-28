@@ -15,23 +15,23 @@ struct RegisterView: View {
 		NavigationStack {
 			Form {
 				Section {
-					TextField("예: AbCdEfGhIjk=", text: $accountID)
+					TextField("bijv. AbCdEfGhIjk=", text: $accountID)
 						.font(.body.monospaced())
 						.plainTextInput()
 				} header: {
-					Text("PSN 계정 ID")
+					Text("PSN-account-ID")
 				} footer: {
-					Text("스팀덱 chiaki-ng 설정의 PSN Account-ID와 같은 base64 값입니다. 한 번 입력하면 저장됩니다.")
+					Text("Dezelfde base64-waarde als de PSN Account-ID in chiaki-ng. Wordt na één keer invullen bewaard.")
 				}
 
 				Section {
-					TextField("8자리 숫자", text: $pin)
+					TextField("8 cijfers", text: $pin)
 						.font(.body.monospaced())
 						.numberInput()
 				} header: {
 					Text("PIN")
 				} footer: {
-					Text("PS5에서 설정 › 시스템 › 리모트 플레이 › 기기 연결을 열면 표시됩니다. 스팀덱 등록은 그대로 유지됩니다.")
+					Text("Op de PS5: Instellingen › Systeem › Remote Play › Apparaat koppelen. Andere gekoppelde apparaten blijven gewoon werken.")
 				}
 
 				if let errorMessage {
@@ -41,18 +41,18 @@ struct RegisterView: View {
 					}
 				}
 			}
-			.navigationTitle("\(host.name) 등록")
+			.navigationTitle("\(host.name) koppelen")
 			.inlineNavigationTitle()
 			.disabled(isRegistering)
 			.toolbar {
 				ToolbarItem(placement: .cancellationAction) {
-					Button("취소") { dismiss() }
+					Button("Annuleren") { dismiss() }
 				}
 				ToolbarItem(placement: .confirmationAction) {
 					if isRegistering {
 						ProgressView()
 					} else {
-						Button("등록") { register() }
+						Button("Koppelen") { register() }
 							.disabled(accountID.isEmpty || pin.count != 8)
 					}
 				}

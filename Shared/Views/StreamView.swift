@@ -47,7 +47,7 @@ struct StreamView: View {
 							showsStats.toggle()
 							revealControls()
 						}
-						.help("연결 품질 통계")
+						.help("Verbindingsstatistieken")
 					}
 					if PlatformFeatures.touchControls && session.state == .streaming {
 						controlButton(showsTouchControls ? "gamecontroller.fill" : "gamecontroller") {
@@ -61,7 +61,7 @@ struct StreamView: View {
 							session.pressPS()
 							revealControls()
 						}
-						.help("PS 버튼 (패드: 터치패드 + OPTIONS)")
+						.help("PS-knop (controller: touchpad + OPTIONS)")
 					}
 					controlButton("xmark") {
 						// 스트리밍 중이면 PS5를 그대로 둘지 휴식 모드로 보낼지 고른다
@@ -72,16 +72,16 @@ struct StreamView: View {
 							onClose()
 						}
 					}
-					.confirmationDialog("스트리밍 종료", isPresented: $confirmingClose, titleVisibility: .visible) {
-						Button("PS5 휴식 모드로 보내고 종료") {
+					.confirmationDialog("Streamen stoppen", isPresented: $confirmingClose, titleVisibility: .visible) {
+						Button("PS5 in rustmodus zetten en stoppen") {
 							sleeping = true
 							session.sleepConsoleAndStop { onClose() }
 						}
-						Button("연결만 끊기") {
+						Button("Alleen verbinding verbreken") {
 							session.stop()
 							onClose()
 						}
-						Button("취소", role: .cancel) {}
+						Button("Annuleren", role: .cancel) {}
 					}
 				}
 				.padding()
@@ -89,20 +89,20 @@ struct StreamView: View {
 			}
 		}
 		.immersiveStream()
-		.alert("PS5 로그인 암호", isPresented: loginPINBinding) {
-			SecureField("4자리", text: $loginPIN)
+		.alert("Inlogcode PS5", isPresented: loginPINBinding) {
+			SecureField("4 cijfers", text: $loginPIN)
 				.numberInput()
-			Button("확인") {
+			Button("OK") {
 				session.submitLoginPIN(loginPIN)
 				loginPIN = ""
 			}
-			Button("취소", role: .cancel) {
+			Button("Annuleren", role: .cancel) {
 				session.stop()
 				onClose()
 			}
 		} message: {
 			if case .loginPIN(incorrect: true) = session.state {
-				Text("암호가 틀렸습니다. 다시 입력하세요.")
+				Text("Verkeerde code. Probeer het opnieuw.")
 			}
 		}
 		.onAppear {
@@ -141,7 +141,7 @@ struct StreamView: View {
 	@ViewBuilder
 	private var overlay: some View {
 		if sleeping {
-			progress("\(session.hostName)을(를) 휴식 모드로 보내는 중…")
+			progress("\(session.hostName) gaat in rustmodus…")
 		} else {
 			stateOverlay
 		}
@@ -151,18 +151,18 @@ struct StreamView: View {
 	private var stateOverlay: some View {
 		switch session.state {
 		case .connecting, .loginPIN:
-			progress("\(session.hostName)에 연결하는 중…")
+			progress("Verbinden met \(session.hostName)…")
 		case .ended(let message?):
 			VStack(spacing: 16) {
 				Image(systemName: "exclamationmark.triangle.fill")
 					.font(.largeTitle)
 					.foregroundStyle(.yellow)
-				Text("연결이 끊겼습니다").font(.headline)
+				Text("Verbinding verbroken").font(.headline)
 				Text(message)
 					.font(.callout)
 					.multilineTextAlignment(.center)
 					.foregroundStyle(.secondary)
-				Button("닫기") { onClose() }
+				Button("Sluiten") { onClose() }
 					.buttonStyle(.borderedProminent)
 			}
 			.padding(24)
@@ -227,14 +227,14 @@ private struct StatsOverlay: View {
 				item("MTU \(stats.mtuIn)/\(stats.mtuOut)")
 			}
 			HStack(spacing: 12) {
-				item(String(format: "손실 %.1f%%", stats.packetLossPercent), warn: stats.packetLossPercent > 1)
-				item("프레임 손실 \(stats.framesLost)", warn: stats.framesLost > 0)
-				item("최대 간격 \(stats.maxGapMs) ms", warn: stats.maxGapMs > 50)
-				item("오디오 끊김 \(stats.audioUnderruns) · 버림 \(stats.audioDroppedMs) ms",
+				item(String(format: "verlies %.1f%%", stats.packetLossPercent), warn: stats.packetLossPercent > 1)
+				item("frames verloren \(stats.framesLost)", warn: stats.framesLost > 0)
+				item("max. gat \(stats.maxGapMs) ms", warn: stats.maxGapMs > 50)
+				item("audio-haperingen \(stats.audioUnderruns) · weggegooid \(stats.audioDroppedMs) ms",
 				     warn: stats.audioUnderruns > 0 || stats.audioDroppedMs > 0)
 			}
 			if stats.shortTaps > 0 {
-				item("짧은 입력 보정 \(stats.shortTaps)")
+				item("korte tikken gecorrigeerd \(stats.shortTaps)")
 			}
 		}
 		.font(.caption2.monospacedDigit().weight(.medium))

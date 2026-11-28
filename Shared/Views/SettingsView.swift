@@ -10,20 +10,20 @@ struct SettingsView: View {
 		@Bindable var settings = settings
 		NavigationStack {
 			Form {
-				Section("영상") {
-					Picker("해상도", selection: $settings.stream.resolution) {
+				Section("Beeld") {
+					Picker("Resolutie", selection: $settings.stream.resolution) {
 						ForEach(StreamSettings.Resolution.allCases) { Text($0.label).tag($0) }
 					}
-					Picker("프레임", selection: $settings.stream.fps) {
+					Picker("Framerate", selection: $settings.stream.fps) {
 						Text("30 fps").tag(30)
 						Text("60 fps").tag(60)
 					}
-					Picker("코덱", selection: $settings.stream.codec) {
+					Picker("Codec", selection: $settings.stream.codec) {
 						ForEach(StreamSettings.Codec.allCases) { Text($0.label).tag($0) }
 					}
-					Picker("비트레이트", selection: $settings.stream.bitrate) {
+					Picker("Bitrate", selection: $settings.stream.bitrate) {
 						ForEach(Self.bitrates, id: \.self) { kbps in
-							Text(kbps == 0 ? "기본값" : "\(kbps / 1000) Mbps").tag(kbps)
+							Text(kbps == 0 ? "Standaard" : "\(kbps / 1000) Mbps").tag(kbps)
 						}
 					}
 				}
@@ -33,15 +33,15 @@ struct SettingsView: View {
 						.font(.body.monospaced())
 						.plainTextInput()
 				} header: {
-					Text("PSN 계정 ID")
+					Text("PSN-account-ID")
 				} footer: {
-					Text("새 PS5를 등록할 때만 사용합니다.")
+					Text("Alleen nodig bij het koppelen van een nieuwe PS5.")
 				}
 			}
-			.navigationTitle("설정")
+			.navigationTitle("Instellingen")
 			.inlineNavigationTitle()
 			.toolbar {
-				Button("완료") { dismiss() }
+				Button("Klaar") { dismiss() }
 			}
 		}
 	}

@@ -43,9 +43,9 @@ enum RegistError: LocalizedError {
 
 	var errorDescription: String? {
 		switch self {
-		case .invalidAccountID: "PSN 계정 ID는 8바이트를 base64로 인코딩한 값이어야 합니다 (예: AbCdEfGhIjk=)."
-		case .invalidPIN: "PIN은 PS5 화면에 표시된 8자리 숫자입니다."
-		case .failed: "등록에 실패했습니다. PIN이 만료되지 않았는지, 계정 ID가 맞는지 확인하세요."
+		case .invalidAccountID: "De PSN-account-ID is een base64-waarde van 8 bytes (bijv. AbCdEfGhIjk=)."
+		case .invalidPIN: "De pincode is het getal van 8 cijfers op het scherm van de PS5."
+		case .failed: "Koppelen mislukt. Controleer of de pincode nog geldig is en de account-ID klopt."
 		}
 	}
 }

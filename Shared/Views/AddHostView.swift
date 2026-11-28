@@ -16,22 +16,22 @@ struct AddHostView: View {
 		NavigationStack {
 			Form {
 				Section {
-					TextField("이름", text: $name)
-					TextField("IP 주소 (예: 192.168.0.20)", text: $address)
+					TextField("Naam", text: $name)
+					TextField("IP-adres (bijv. 192.168.1.20)", text: $address)
 						.decimalInput()
 						.plainTextInput()
 				} footer: {
-					Text("스팀덱 chiaki-ng에 수동으로 넣은 것과 같은 PS5 LAN IP를 입력하세요.")
+					Text("Vul het IP-adres van de PS5 op je thuisnetwerk in.")
 				}
 			}
-			.navigationTitle("PS5 추가")
+			.navigationTitle("PS5 toevoegen")
 			.inlineNavigationTitle()
 			.toolbar {
 				ToolbarItem(placement: .cancellationAction) {
-					Button("취소") { dismiss() }
+					Button("Annuleren") { dismiss() }
 				}
 				ToolbarItem(placement: .confirmationAction) {
-					Button("추가") {
+					Button("Toevoegen") {
 						onAdd(ConsoleHost(name: name, address: address))
 						dismiss()
 					}

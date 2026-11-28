@@ -18,8 +18,8 @@ enum ProbeError: LocalizedError {
 
 	var errorDescription: String? {
 		switch self {
-		case .invalidAddress: "IP 주소 형식이 올바르지 않습니다."
-		case .noResponse: "응답이 없습니다."
+		case .invalidAddress: "Dit is geen geldig IP-adres."
+		case .noResponse: "Geen antwoord."
 		}
 	}
 }
