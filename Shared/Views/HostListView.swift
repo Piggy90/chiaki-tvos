@@ -29,7 +29,7 @@ struct HostListView: View {
 					ContentUnavailableView {
 						Label("Nog geen PS5 toegevoegd", systemImage: "playstation.logo")
 					} description: {
-						Text("Voeg je PS5 toe met zijn IP-adres op het thuisnetwerk.")
+						Text("Kies PS5 toevoegen: de app zoekt hem op je thuisnetwerk.")
 					} actions: {
 						Button("PS5 toevoegen") { showingAdd = true }
 #if !os(tvOS)

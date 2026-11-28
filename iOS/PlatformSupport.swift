@@ -5,7 +5,8 @@ import SwiftUI
 
 extension View {
 	func numberInput() -> some View { keyboardType(.numberPad) }
-	func decimalInput() -> some View { keyboardType(.decimalPad) }
+	// Voor IP-adressen: .decimalPad geeft bij een Nederlandse taalinstelling een komma i.p.v. een punt
+	func decimalInput() -> some View { keyboardType(.numbersAndPunctuation) }
 
 	func plainTextInput() -> some View {
 		textInputAutocapitalization(.never).autocorrectionDisabled()
