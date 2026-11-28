@@ -27,7 +27,7 @@ final class PSNQRSignIn {
 	}
 
 	enum SignInError: LocalizedError {
-		case layoutChanged
+		case layoutChanged(String)
 		case rateLimited
 		case declined
 		case expired
@@ -37,7 +37,7 @@ final class PSNQRSignIn {
 
 		var errorDescription: String? {
 			switch self {
-			case .layoutChanged: "De inlogpagina van PlayStation is veranderd. Vul de account-ID zelf in."
+			case .layoutChanged(let detail): "De inlogpagina van PlayStation is veranderd (\(detail)). Vul de account-ID zelf in."
 			case .rateLimited: "PlayStation beperkt het aantal inlogpogingen. Wacht een paar minuten."
 			case .declined: "Het inloggen is op je telefoon geweigerd."
 			case .expired: "De code is verlopen voordat hij werd goedgekeurd."
@@ -149,11 +149,11 @@ final class PSNQRSignIn {
 			guard !source.contains(".."),
 			      let url = URL(string: source, relativeTo: pageURL)?.absoluteURL,
 			      url.scheme == "https", url.host?.lowercased() == accountSite
-			else { throw SignInError.layoutChanged }
-			if let found, found != url { throw SignInError.layoutChanged }
+			else { throw SignInError.layoutChanged("bundel buiten Sony's site") }
+			if let found, found != url { throw SignInError.layoutChanged("meer dan één bundel") }
 			found = url
 		}
-		guard let found else { throw SignInError.layoutChanged }
+		guard let found else { throw SignInError.layoutChanged("geen bundel op de pagina") }
 		return found
 	}
 
@@ -163,15 +163,17 @@ final class PSNQRSignIn {
 		guard let start = bundle.range(of: opening),
 		      bundle.range(of: opening, range: start.upperBound..<bundle.endIndex) == nil,
 		      let close = bundle[start.upperBound...].firstIndex(of: "}")
-		else { throw SignInError.layoutChanged }
+		else { throw SignInError.layoutChanged("geen registratie in de bundel") }
 		let object = String(bundle[start.upperBound..<close])
-		guard !object.contains("{"),
-		      member("grantType", in: object) == "client_credentials",
-		      let id = member("clientId", in: object).flatMap(unfolded),
-		      let secret = member("clientSecret", in: object).flatMap(unfolded),
-		      !id.isEmpty, !secret.isEmpty,
-		      let scopes = scopes(in: object), scopes.contains(requiredScope)
-		else { throw SignInError.layoutChanged }
+		guard !object.contains("{"), member("grantType", in: object) == "client_credentials" else {
+			throw SignInError.layoutChanged("andere registratievorm")
+		}
+		guard let id = member("clientId", in: object).flatMap(unfolded), !id.isEmpty,
+		      let secret = member("clientSecret", in: object).flatMap(unfolded), !secret.isEmpty
+		else { throw SignInError.layoutChanged("client niet te ontcijferen") }
+		guard let scopes = scopes(in: object), scopes.contains(requiredScope) else {
+			throw SignInError.layoutChanged("scope ontbreekt")
+		}
 		return Registration(clientID: id, clientSecret: secret, scope: scopes.joined(separator: " "))
 	}
 
@@ -203,16 +205,21 @@ final class PSNQRSignIn {
 	}
 
 	/// Sony's verpakking: base64, bytes omgekeerd, nog een keer base64.
+	/// De tussenstap bevat een regeleinde (gemeten 2026-11-29): base64-decoders moeten dat negeren,
+	/// anders mislukt het hier terwijl de pagina gewoon klopt.
 	static func unfolded(_ encoded: String) -> String? {
-		guard let outer = Data(base64Encoded: padded(encoded)) else { return nil }
+		guard let outer = Data(base64Encoded: padded(encoded), options: .ignoreUnknownCharacters) else { return nil }
 		let reversed = String(decoding: outer.reversed(), as: UTF8.self)
-		guard let inner = Data(base64Encoded: padded(reversed)) else { return nil }
-		return String(data: inner, encoding: .utf8)
+		guard let inner = Data(base64Encoded: padded(reversed), options: .ignoreUnknownCharacters) else { return nil }
+		return String(data: inner, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines)
 	}
 
+	/// Alleen base64-tekens houden en aanvullen tot een veelvoud van 4
 	private static func padded(_ text: String) -> String {
-		let remainder = text.count % 4
-		return remainder == 0 ? text : text + String(repeating: "=", count: 4 - remainder)
+		let allowed = Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/")
+		let clean = String(text.filter { allowed.contains($0) })
+		let remainder = clean.count % 4
+		return remainder == 0 ? clean : clean + String(repeating: "=", count: 4 - remainder)
 	}
 
 	// MARK: - Stap 2: app-token en ticket
