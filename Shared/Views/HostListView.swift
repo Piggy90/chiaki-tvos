@@ -32,7 +32,10 @@ struct HostListView: View {
 						Text("Tailscale subnet router 너머의 PS5 LAN IP를 추가하세요.")
 					} actions: {
 						Button("PS5 추가") { showingAdd = true }
+#if !os(tvOS)
+						// tvOS heeft geen bestandskiezer
 						Button("chiaki-ng에서 가져오기") { showingImporter = true }
+#endif
 					}
 				}
 			}
@@ -44,7 +47,9 @@ struct HostListView: View {
 				ToolbarItem(placement: .primaryAction) {
 					Menu {
 						Button("IP로 추가", systemImage: "plus") { showingAdd = true }
+#if !os(tvOS)
 						Button("chiaki-ng에서 가져오기…", systemImage: "square.and.arrow.down") { showingImporter = true }
+#endif
 					} label: {
 						Label("추가", systemImage: "plus")
 					}
@@ -69,7 +74,7 @@ struct HostListView: View {
 			.sheet(isPresented: $showingSettings) { SettingsView() }
 			.sheet(item: $registering) { RegisterView(host: $0) }
 			.sheet(item: $importing) { ImportView(request: $0) }
-			.fileImporter(isPresented: $showingImporter, allowedContentTypes: ChiakiImportRequest.contentTypes) { result in
+			.chiakiFileImporter(isPresented: $showingImporter) { result in
 				do {
 					importing = try ChiakiImportRequest.load(result.get())
 				} catch {
@@ -198,5 +203,17 @@ private struct StatusBadge: View {
 			.padding(.vertical, 4)
 			.background(color.opacity(0.15), in: Capsule())
 			.foregroundStyle(color)
+	}
+}
+
+private extension View {
+	/// fileImporter bestaat niet op tvOS; daar is importeren uit chiaki-ng niet mogelijk.
+	@ViewBuilder
+	func chiakiFileImporter(isPresented: Binding<Bool>, onCompletion: @escaping (Result<URL, Error>) -> Void) -> some View {
+#if os(tvOS)
+		self
+#else
+		fileImporter(isPresented: isPresented, allowedContentTypes: ChiakiImportRequest.contentTypes, onCompletion: onCompletion)
+#endif
 	}
 }

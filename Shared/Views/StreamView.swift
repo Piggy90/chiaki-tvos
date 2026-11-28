@@ -117,6 +117,18 @@ struct StreamView: View {
 		.onChange(of: session.state) { _, state in
 			if case .ended(message: nil) = state { onClose() }
 		}
+#if os(tvOS)
+		// Menuknop van de Siri Remote: zelfde als de X-knop (stoppen, met keuze voor rustmodus)
+		.onReceive(NotificationCenter.default.publisher(for: .chiakiRemoteMenu)) { _ in
+			revealControls()
+			if session.state == .streaming {
+				confirmingClose = true
+			} else {
+				session.stop()
+				onClose()
+			}
+		}
+#endif
 		// 패드를 연결하면 터치 패드를 숨기고, 다 끊기면 다시 띄운다
 		.onReceive(NotificationCenter.default.publisher(for: .GCControllerDidConnect)) { _ in
 			if PlatformFeatures.touchControls { showsTouchControls = false }

@@ -38,8 +38,12 @@ build_openssl() { # platform
 	tar xzf "$SRC/openssl-$OPENSSL_VER.tar.gz" -C "$work" --strip-components 1
 	(
 		cd "$work"
+		# OpenSSL kiest de compiler via $CC; voor tvOS de appletvos-SDK. fork() is daar verboden,
+		# HAVE_FORK=0 houdt het uit de build.
+		local extra=""
+		if [ "$platform" = appletvos ]; then export CC="$(openssl_cc "$platform")"; extra="-DHAVE_FORK=0"; fi
 		./Configure "$(openssl_target "$platform")" no-shared no-tests no-apps no-docs no-engine no-dso no-ui-console \
-			"$(min_version_flag "$platform")" --prefix="$prefix" >/dev/null
+			"$(min_version_flag "$platform")" $extra --prefix="$prefix" >/dev/null
 		make -j"$JOBS" build_libs >/dev/null
 		make install_dev >/dev/null
 	)
