@@ -71,4 +71,4 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" build/ChiakiTV.ipa --title "$GITHUB_REF_NAME (tvOS)" --notes "Ongetekende IPA voor de Apple TV; tekenen bij installeren met atvloadly."
+        run: gh release create "$GITHUB_REF_NAME" build/ChiakiTV.ipa --title "$GITHUB_REF_NAME (tvOS)" --notes "Unsigned IPA for Apple TV (tvOS 17+). Sideload with atvloadly or Sideloadly, which sign it with your Apple ID."

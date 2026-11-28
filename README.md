@@ -1,101 +1,98 @@
-<p align="center"><img src="Design/banner.png" alt="Chiaki voor Apple TV" width="100%"></p>
+<p align="center"><img src="Design/banner.png" alt="Chiaki for Apple TV" width="100%"></p>
 
-# Chiaki voor Apple TV
+# Chiaki for Apple TV
 
-[![tvOS-build](https://github.com/Piggy90/chiaki-tvos/actions/workflows/tvos.yml/badge.svg)](https://github.com/Piggy90/chiaki-tvos/actions/workflows/tvos.yml)
-[![Laatste release](https://img.shields.io/github/v/release/Piggy90/chiaki-tvos?label=release)](https://github.com/Piggy90/chiaki-tvos/releases/latest)
-[![Licentie: AGPL-3.0](https://img.shields.io/badge/licentie-AGPL--3.0-blue)](LICENSE)
+[![tvOS build](https://github.com/Piggy90/chiaki-tvos/actions/workflows/tvos.yml/badge.svg)](https://github.com/Piggy90/chiaki-tvos/actions/workflows/tvos.yml)
+[![Latest release](https://img.shields.io/github/v/release/Piggy90/chiaki-tvos?label=release)](https://github.com/Piggy90/chiaki-tvos/releases/latest)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 
-PS5 Remote Play op de Apple TV: speel je PlayStation 5 op een andere tv in huis, met een DualSense
-of DualShock aan de Apple TV gekoppeld.
+PS5 Remote Play on the Apple TV: play your PlayStation 5 on another TV in the house, with a
+DualSense or DualShock paired to the Apple TV.
 
-Gebouwd op **libchiaki** uit [chiaki-ng](https://github.com/streetpea/chiaki-ng) en een fork van
-[inficity/chiaki-ios](https://github.com/inficity/chiaki-ios) (iPhone, iPad en Mac). Deze fork
-voegt de **tvOS-versie** toe.
+Built on **libchiaki** from [chiaki-ng](https://github.com/streetpea/chiaki-ng) and forked from
+[inficity/chiaki-ios](https://github.com/inficity/chiaki-ios) (iPhone, iPad and Mac). This fork
+adds the **tvOS app**.
 
-> **Status: experimenteel.** De app bouwt en installeert; streamen op een echte Apple TV wordt nog
-> getest. Niet verbonden aan Sony Interactive Entertainment. PlayStation, PS5 en DualSense zijn
-> merken van Sony Interactive Entertainment.
+> **Status: experimental.** The app builds and installs; streaming on a real Apple TV is still
+> being tested. Not affiliated with Sony Interactive Entertainment. PlayStation, PS5 and DualSense
+> are trademarks of Sony Interactive Entertainment.
 
-## Installeren
+## Install
 
-Er is geen App Store-versie. Je installeert de app zelf (sideloaden) met
-[atvloadly](https://github.com/bitxeno/atvloadly) of Sideloadly; die zetten er met je Apple ID een
-handtekening op.
+There is no App Store version. You sideload the app with
+[atvloadly](https://github.com/bitxeno/atvloadly) or Sideloadly, which sign it with your Apple ID.
 
-1. Pak de nieuwste `ChiakiTV.ipa` van de [releases-pagina](https://github.com/Piggy90/chiaki-tvos/releases/latest).
-2. In atvloadly: kies je Apple TV › installeren › plak de link in het veld **IPA URL**:
+1. Get the latest `ChiakiTV.ipa` from the [releases page](https://github.com/Piggy90/chiaki-tvos/releases/latest).
+2. In atvloadly: pick your Apple TV › install › paste this link into the **IPA URL** field:
    ```
    https://github.com/Piggy90/chiaki-tvos/releases/latest/download/ChiakiTV.ipa
    ```
-3. Met een gratis Apple ID is de app 7 dagen geldig; atvloadly vernieuwt hem automatisch.
+3. With a free Apple ID the app is valid for 7 days; atvloadly refreshes it automatically.
 
-Vereist: Apple TV 4K of HD met **tvOS 17** of nieuwer.
+Requires an Apple TV 4K or HD on **tvOS 17** or later.
 
-## Eerste keer koppelen
+## First-time pairing
 
-1. **PS5 toevoegen** met het IP-adres van de PS5 op je thuisnetwerk.
-2. **Koppelen.** Daarvoor heb je nodig:
-   - je **PSN-account-ID** (base64, bijvoorbeeld `AbCdEfGhIjk=`). Dezelfde waarde die chiaki-ng
-     gebruikt. Weet je hem niet, dan haalt chiaki-ng hem voor je op via *Login to PSN*.
-   - de **pincode** van de PS5: *Instellingen › Systeem › Remote Play › Apparaat koppelen*.
-3. Daarna start je met één klik op de PS5 in de lijst. Staat de PS5 in rustmodus, dan maakt de app
-   hem eerst wakker.
+1. **Add your PS5** by its IP address on your home network.
+2. **Pair.** You need:
+   - your **PSN account ID** (base64, e.g. `AbCdEfGhIjk=`) — the same value chiaki-ng uses. If you
+     don't know it, chiaki-ng can fetch it for you via *Login to PSN*.
+   - the **PIN** shown on the PS5: *Settings › System › Remote Play › Pair Device*.
+3. After that, one click on the PS5 in the list starts streaming. If the PS5 is in rest mode, the
+   app wakes it first.
 
-## Bediening
+## Controls
 
-| Knop | Wat het doet |
+| Input | Action |
 |---|---|
-| DualSense / DualShock | Alles gaat naar de PS5, ook Rondje en Options |
-| Touchpad + OPTIONS | PS-knop |
-| Siri Remote, terugknop | Streamen stoppen, met keuze om de PS5 in rustmodus te zetten |
+| DualSense / DualShock | Everything goes to the PS5, including Circle and Options |
+| Touchpad + OPTIONS | PS button |
+| Siri Remote, Back button | Stop streaming, with the option to put the PS5 in rest mode |
 
-Op tvOS gaan controllerknoppen normaal ook naar de menunavigatie van de Apple TV, waardoor Rondje
-het streamscherm zou sluiten. Deze versie vangt de controller af zodat de knoppen alleen bij de PS5
-aankomen.
+On tvOS, controller buttons normally also drive the Apple TV's menu navigation, so Circle would
+close the stream. This app captures the controller so its buttons only reach the PS5.
 
-## Wat de tvOS-versie anders doet
+## How the tvOS app differs
 
-- Geen iCloud-sync van koppelingen: een gratis Apple ID mag die rechten niet gebruiken. Gegevens
-  blijven op de Apple TV zelf.
-- Geen import uit chiaki-ng (tvOS heeft geen bestandskiezer); koppelen gaat met de pincode.
-- Geen aanraakbediening; een controller is nodig.
-- Nederlandse interface.
+- No iCloud sync of pairings: a free Apple ID can't use those entitlements. Data stays on the
+  Apple TV.
+- No import from chiaki-ng (tvOS has no file picker); pair with the PIN instead.
+- No touch controls; a controller is required.
+- The interface is currently in Dutch.
 
-## Zelf bouwen
+## Building
 
-De releases komen uit [GitHub Actions](.github/workflows/tvos.yml) op een macOS-runner. Elke push
-naar `main` levert een `ChiakiTV.ipa` als artefact; een tag `v*` maakt een release. Je hebt dus
-geen eigen Mac nodig.
+Releases are built by [GitHub Actions](.github/workflows/tvos.yml) on a macOS runner. Every push to
+`main` produces a `ChiakiTV.ipa` artifact; a `v*` tag publishes a release. No Mac of your own needed.
 
-Lokaal op een Mac met Xcode en [XcodeGen](https://github.com/yonaskolb/XcodeGen):
+Locally on a Mac with Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen):
 
 ```bash
-CHIAKI_PLATFORMS=appletvos ./scripts/bootstrap.sh   # submodule, OpenSSL, Opus, libchiaki, Xcode-project
+CHIAKI_PLATFORMS=appletvos ./scripts/bootstrap.sh   # submodule, OpenSSL, Opus, libchiaki, Xcode project
 xcodebuild -project ChiakiRemote.xcodeproj -target ChiakiRemoteTV -sdk appletvos \
   CODE_SIGNING_ALLOWED=NO build
 ```
 
-Zonder `CHIAKI_PLATFORMS` bouwt hij ook voor iPhone, iPad en Mac, zoals het origineel.
+Without `CHIAKI_PLATFORMS` it also builds for iPhone, iPad and Mac, like the original.
 
-| Pad | Inhoud |
+| Path | Contents |
 |---|---|
-| `tvOS/` | tvOS-specifieke code (`PlatformSupport.swift`) en het icoon |
-| `Shared/` | SwiftUI-code die alle platforms delen |
-| `ChiakiCore/` | CMake die libchiaki als statische bibliotheek bouwt |
-| `scripts/` | bouwscripts; `make-tvos-icons.py` maakt het tvOS-icoon uit het iOS-icoon |
+| `tvOS/` | tvOS-specific code (`PlatformSupport.swift`) and the app icon |
+| `Shared/` | SwiftUI code shared by all platforms |
+| `ChiakiCore/` | CMake that builds libchiaki as a static library |
+| `scripts/` | build scripts; `make-tvos-icons.py` generates the tvOS icon from the iOS icon |
 
-## Licentie en dank
+## License and credits
 
-[GNU AGPL-3.0](LICENSE) met [OpenSSL-uitzondering](LICENSE-OpenSSL-exception), dezelfde
-voorwaarden als chiaki-ng. Verspreid je een build verder, dan hoort de broncode erbij.
+[GNU AGPL-3.0](LICENSE) with the [OpenSSL exception](LICENSE-OpenSSL-exception), the same terms as
+chiaki-ng. If you distribute a build, the source code must come with it.
 
-| Onderdeel | Licentie |
+| Component | License |
 |---|---|
-| [chiaki-ng](https://github.com/streetpea/chiaki-ng) (libchiaki) | AGPL-3.0 + OpenSSL-uitzondering |
-| [chiaki-ios](https://github.com/inficity/chiaki-ios), de iOS/Mac-app waar dit op voortbouwt | AGPL-3.0 |
+| [chiaki-ng](https://github.com/streetpea/chiaki-ng) (libchiaki) | AGPL-3.0 + OpenSSL exception |
+| [chiaki-ios](https://github.com/inficity/chiaki-ios), the iOS/Mac app this builds on | AGPL-3.0 |
 | [OpenSSL](https://www.openssl.org) 3.5 | Apache-2.0 |
 | [Opus](https://opus-codec.org) 1.5 | BSD-3-Clause |
 | [nanopb](https://github.com/nanopb/nanopb), [Jerasure](https://github.com/tsuraan/Jerasure), [GF-Complete](https://github.com/ceph/gf-complete) | zlib / BSD-3-Clause |
 
-De oorspronkelijke (Koreaanse) README van chiaki-ios staat in [`README.ko.md`](README.ko.md).
+The original (Korean) README of chiaki-ios is kept in [`README.ko.md`](README.ko.md).
