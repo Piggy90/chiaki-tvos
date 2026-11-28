@@ -112,7 +112,7 @@ final class PSNQRSignIn {
 
 	// MARK: - Stap 1: registratie uit Sony's inlogpagina
 
-	private struct Registration {
+	struct Registration {
 		let clientID: String
 		let clientSecret: String
 		let scope: String
