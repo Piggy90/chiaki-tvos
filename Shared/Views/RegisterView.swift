@@ -10,10 +10,17 @@ struct RegisterView: View {
 	@State private var pin = ""
 	@State private var isRegistering = false
 	@State private var errorMessage: String?
+	@State private var showingQRSignIn = false
 
 	var body: some View {
 		NavigationStack {
 			Form {
+				Section {
+					Button("Inloggen met QR-code", systemImage: "qrcode") { showingQRSignIn = true }
+				} footer: {
+					Text("Aanbevolen: scan de code met je telefoon en keur goed. Dan wordt de account-ID vanzelf ingevuld.")
+				}
+
 				Section {
 					TextField("bijv. AbCdEfGhIjk=", text: $accountID)
 						.font(.body.monospaced())
@@ -21,7 +28,7 @@ struct RegisterView: View {
 				} header: {
 					Text("PSN-account-ID")
 				} footer: {
-					Text("Dezelfde base64-waarde als de PSN Account-ID in chiaki-ng. Wordt na één keer invullen bewaard.")
+					Text("Of zelf invullen: hoofdlettergevoelig, 12 tekens, eindigt op =. Dezelfde waarde als in chiaki-ng; wordt bewaard.")
 				}
 
 				Section {
@@ -58,6 +65,12 @@ struct RegisterView: View {
 				}
 			}
 			.onAppear { accountID = settings.accountID }
+			.sheet(isPresented: $showingQRSignIn) {
+				QRSignInView { account in
+					accountID = account.accountID
+					settings.accountID = account.accountID
+				}
+			}
 		}
 	}
 

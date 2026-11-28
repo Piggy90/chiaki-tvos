@@ -4,6 +4,8 @@ struct SettingsView: View {
 	@Environment(AppSettings.self) private var settings
 	@Environment(\.dismiss) private var dismiss
 
+	@State private var showingQRSignIn = false
+
 	private static let bitrates = [0, 10_000, 15_000, 20_000, 25_000, 30_000]
 
 	var body: some View {
@@ -29,6 +31,7 @@ struct SettingsView: View {
 				}
 
 				Section {
+					Button("Inloggen met QR-code", systemImage: "qrcode") { showingQRSignIn = true }
 					TextField("base64", text: $settings.accountID)
 						.font(.body.monospaced())
 						.plainTextInput()
@@ -42,6 +45,9 @@ struct SettingsView: View {
 			.inlineNavigationTitle()
 			.toolbar {
 				Button("Klaar") { dismiss() }
+			}
+			.sheet(isPresented: $showingQRSignIn) {
+				QRSignInView { account in settings.accountID = account.accountID }
 			}
 		}
 	}
