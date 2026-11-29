@@ -7,6 +7,7 @@
 #   icon-middle.png  1280x768, alpha    navy parts (signal arcs, TV)
 #   icon-front.png   1280x768, alpha    lime symbols
 #   topshelf-4640.png 4640x1440         symbols + "chiaki tv" wordmark, content centred
+#   logo-wordmark-4640.png 4640x1440    same, transparent background (welcome screen)
 #
 # Run from the repo root:  scripts/make-tvos-icons.sh
 set -euo pipefail
@@ -66,6 +67,16 @@ cat > "$OUT/Contents.json" << EOF
   $INFO
 }
 EOF
+
+# Logo + wordmark on transparent, for the welcome screen (tvOS and iOS/macOS catalogs)
+for cat in tvOS/Assets.xcassets Shared/Assets.xcassets; do
+    iset="$cat/WelcomeLogo.imageset"
+    rm -rf "$iset"; mkdir -p "$iset"
+    magick "$SRC/logo-wordmark-4640.png" -trim +repage "$iset/welcome-logo@2x.png"
+    magick "$iset/welcome-logo@2x.png" -resize 50% "$iset/welcome-logo@1x.png"
+    echo "{ \"images\" : [ { \"filename\" : \"welcome-logo@1x.png\", \"idiom\" : \"universal\", \"scale\" : \"1x\" }, { \"filename\" : \"welcome-logo@2x.png\", \"idiom\" : \"universal\", \"scale\" : \"2x\" } ], $INFO }" \
+        > "$iset/Contents.json"
+done
 
 # README banner (GitHub page)
 magick "$SRC/topshelf-4640.png" -resize 2320x720 Design/banner.png

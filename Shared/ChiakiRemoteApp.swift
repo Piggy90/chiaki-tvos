@@ -5,6 +5,8 @@ import SwiftUI
 struct ChiakiRemoteApp: App {
 	@State private var store = HostStore()
 	@State private var settings = AppSettings()
+	/// Welkomstscherm gezien (of overgeslagen); terug op false via Instellingen
+	@AppStorage("welcomeDone") private var welcomeDone = false
 
 	init() {
 		let err = chiaki_lib_init()
@@ -16,9 +18,15 @@ struct ChiakiRemoteApp: App {
 
 	var body: some Scene {
 		WindowGroup {
-			HostListView()
-				.environment(store)
-				.environment(settings)
+			Group {
+				if welcomeDone {
+					HostListView()
+				} else {
+					WelcomeView { welcomeDone = true }
+				}
+			}
+			.environment(store)
+			.environment(settings)
 		}
 #if os(macOS)
 		.defaultSize(width: 1280, height: 760)

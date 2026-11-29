@@ -5,6 +5,7 @@ struct SettingsView: View {
 	@Environment(\.dismiss) private var dismiss
 
 	@State private var showingQRSignIn = false
+	@AppStorage("welcomeDone") private var welcomeDone = false
 
 	private static let bitrates = [0, 10_000, 15_000, 20_000, 25_000, 30_000]
 
@@ -39,6 +40,13 @@ struct SettingsView: View {
 					Text("PSN-account-ID")
 				} footer: {
 					Text("Alleen nodig bij het koppelen van een nieuwe PS5.")
+				}
+
+				Section {
+					Button("Welkomstscherm opnieuw tonen", systemImage: "sparkles") {
+						dismiss()
+						welcomeDone = false
+					}
 				}
 			}
 			.navigationTitle("Instellingen")
