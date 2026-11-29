@@ -13,8 +13,8 @@ Built on **libchiaki** from [chiaki-ng](https://github.com/streetpea/chiaki-ng) 
 [inficity/chiaki-ios](https://github.com/inficity/chiaki-ios) (iPhone, iPad and Mac). This fork
 adds the **tvOS app**.
 
-> **Status: experimental.** The app builds and installs; streaming on a real Apple TV is still
-> being tested. Not affiliated with Sony Interactive Entertainment. PlayStation, PS5 and DualSense
+> **Status: early, but working.** Pairing (QR sign-in + PIN) and streaming work on a real
+> Apple TV; see the roadmap for what is next. Not affiliated with Sony Interactive Entertainment. PlayStation, PS5 and DualSense
 > are trademarks of Sony Interactive Entertainment.
 
 ## Install
@@ -80,7 +80,7 @@ Without `CHIAKI_PLATFORMS` it also builds for iPhone, iPad and Mac, like the ori
 | `tvOS/` | tvOS-specific code (`PlatformSupport.swift`) and the app icon |
 | `Shared/` | SwiftUI code shared by all platforms |
 | `ChiakiCore/` | CMake that builds libchiaki as a static library |
-| `scripts/` | build scripts; `make-tvos-icons.py` generates the tvOS icon from the iOS icon |
+| `scripts/` | build scripts; `make-tvos-icons.sh` builds the layered tvOS icon and Top Shelf from `Design/logo/` |
 
 ## License and credits
 
