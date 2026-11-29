@@ -65,6 +65,14 @@ struct WelcomeView: View {
 			.padding(36)
 			.background(Brand.panel, in: RoundedRectangle(cornerRadius: 28))
 
+#if os(tvOS)
+			// De PS-knop zelf houdt tvOS voor zichzelf (Apple-menu), ook met preferredSystemGestureState
+			Label("PS-knop nodig, bijv. om de PS5 uit te zetten? Druk touchpad + OPTIONS tegelijk.",
+				systemImage: "lightbulb")
+				.font(.callout)
+				.foregroundStyle(.secondary)
+#endif
+
 			HStack(spacing: 30) {
 				Button("Aan de slag") { step = .account }
 					.brandPrimary()

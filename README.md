@@ -33,20 +33,24 @@ Requires an Apple TV 4K or HD on **tvOS 17** or later.
 
 ## First-time pairing
 
-1. **Add your PS5** by its IP address on your home network.
-2. **Pair.** You need:
-   - your **PSN account ID** (base64, e.g. `AbCdEfGhIjk=`) — the same value chiaki-ng uses. If you
-     don't know it, chiaki-ng can fetch it for you via *Login to PSN*.
-   - the **PIN** shown on the PS5: *Settings › System › Remote Play › Pair Device*.
-3. After that, one click on the PS5 in the list starts streaming. If the PS5 is in rest mode, the
-   app wakes it first.
+On first launch a welcome screen walks you through it in three steps:
+
+1. **Your PlayStation account.** Scan a QR code with your phone and approve in the PS App; the
+   app gets your PSN account ID without typing. Or enter the ID yourself (base64, 12 characters,
+   ends in `=`, the same value chiaki-ng uses).
+2. **Add your PS5.** The app finds it on your home network (on or in rest mode); entering the IP
+   address is the fallback.
+3. **Pair** with the PIN shown on the PS5: *Settings › System › Remote Play › Pair Device*.
+
+After that, one click on the PS5 in the list starts streaming. If the PS5 is in rest mode, the
+app wakes it first. The welcome screen can be shown again from Settings.
 
 ## Controls
 
 | Input | Action |
 |---|---|
 | DualSense / DualShock | Everything goes to the PS5, including Circle and Options |
-| Touchpad + OPTIONS | PS button |
+| Touchpad + OPTIONS | PS button (e.g. to turn the PS5 off). The PS button itself opens the Apple TV's own menu: tvOS keeps it for the system |
 | Siri Remote, Back button | Stop streaming, with the option to put the PS5 in rest mode |
 
 On tvOS, controller buttons normally also drive the Apple TV's menu navigation, so Circle would
