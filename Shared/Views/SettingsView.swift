@@ -5,6 +5,7 @@ struct SettingsView: View {
 	@Environment(\.dismiss) private var dismiss
 
 	@State private var showingQRSignIn = false
+	@State private var libraryLinked = PSNMobileAuth.isSignedIn
 	@AppStorage("welcomeDone") private var welcomeDone = false
 
 	private static let bitrates = [0, 10_000, 15_000, 20_000, 25_000, 30_000]
@@ -43,6 +44,24 @@ struct SettingsView: View {
 				}
 
 				Section {
+					if libraryLinked {
+						Label("Recent gespeeld staat aan", systemImage: "checkmark.circle")
+						Button("Uitloggen bij PlayStation", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
+							Task {
+								await PSNMobileAuth.shared.signOut()
+								libraryLinked = false
+							}
+						}
+					} else {
+						Button("Inloggen voor recent gespeeld", systemImage: "qrcode") { showingQRSignIn = true }
+					}
+				} header: {
+					Text("Beginscherm")
+				} footer: {
+					Text("Haalt je recent gespeelde games en hun artwork op bij PlayStation. Alleen een verversingstoken blijft op deze Apple TV bewaard.")
+				}
+
+				Section {
 					Button("Welkomstscherm opnieuw tonen", systemImage: "sparkles") {
 						dismiss()
 						welcomeDone = false
@@ -54,7 +73,7 @@ struct SettingsView: View {
 			.toolbar {
 				Button("Klaar") { dismiss() }
 			}
-			.sheet(isPresented: $showingQRSignIn) {
+			.sheet(isPresented: $showingQRSignIn, onDismiss: { libraryLinked = PSNMobileAuth.isSignedIn }) {
 				QRSignInView { account in settings.accountID = account.accountID }
 			}
 		}

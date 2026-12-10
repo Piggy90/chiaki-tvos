@@ -11,7 +11,8 @@ import os
 ///  2. App-token (client_credentials), dan een ticket met een code van 6 cijfers.
 ///  3. De goedkeur-link als QR-code tonen; pollen tot Sony een NPSSO geeft.
 ///  4. Met de NPSSO de Remote Play-login (prompt=none) → code → token → user_id → account-ID.
-/// Er wordt niets bewaard behalve de account-ID die de aanroeper opslaat.
+/// Bewaard wordt de account-ID (door de aanroeper) en, via `PSNMobileAuth`, een refresh-token
+/// voor de PlayStation-app-client. De NPSSO zelf wordt nergens opgeslagen.
 final class PSNQRSignIn {
 	enum Event {
 		/// Toon deze link als QR-code; hij verloopt op `expires`.
@@ -101,7 +102,15 @@ final class PSNQRSignIn {
 			switch try await settle(token: token, ticket: ticket) {
 			case .approved(let npsso):
 				await onEvent(.signingIn)
-				return try await account(npsso: npsso)
+				let signedIn = try await account(npsso: npsso)
+				// Zelfde NPSSO ook naar de PlayStation-app-client: "recent gespeeld" en game-art.
+				// Niet fataal: koppelen en spelen werken ook zonder.
+				do {
+					try await PSNMobileAuth.shared.link(npsso: npsso)
+				} catch {
+					Self.log.error("PSN-bibliotheek niet gekoppeld: \(error.localizedDescription)")
+				}
+				return signedIn
 			case .lapsed:
 				continue
 			case .verification:
