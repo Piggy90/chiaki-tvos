@@ -2,10 +2,10 @@
 # installeren met een Apple ID. Resultaat: artefact ChiakiTV.ipa, en bij een tag v* ook een release.
 name: tvOS
 
+# Alleen handmatig: de gehoste arm64-macOS-runners krijgen al dagen geen capaciteit
+# ("job was not acquired by Runner"), wat elke push/tag een mislukte run + mail opleverde.
+# Builds en releases doen we nu op een M1-Mac. Zet push/tags terug zodra runners weer werken.
 on:
-  push:
-    branches: [main]
-    tags: ["v*"]
   workflow_dispatch:
 
 permissions:
