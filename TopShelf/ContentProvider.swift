@@ -18,8 +18,8 @@ final class ContentProvider: TVTopShelfContentProvider {
 		item.summary = "Verbind met je PlayStation en speel via Remote Play."
 		item.displayAction = open
 		item.playAction = play
+		// Een carousel-item heeft een vaste (brede) beeldvorm; geen imageShape zoals sectioned items.
 		if let image = Bundle.main.url(forResource: "topshelf", withExtension: "png") {
-			item.imageShape = .hdtv
 			item.setImageURL(image, for: .screenScale1x)
 			item.setImageURL(image, for: .screenScale2x)
 		}
