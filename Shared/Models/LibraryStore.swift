@@ -30,10 +30,11 @@ final class LibraryStore {
 
 	init() {
 		let cached = Self.readCache()
-		games = cached?.games ?? []
+		let loaded = cached?.games ?? []
+		games = loaded
 		banner = cached?.banner
 		updated = cached?.updated
-		phase = PSNMobileAuth.isSignedIn ? (games.isEmpty ? .loading : .ready) : .signedOut
+		phase = PSNMobileAuth.isSignedIn ? (loaded.isEmpty ? .loading : .ready) : .signedOut
 		observer = NotificationCenter.default.addObserver(forName: PSNMobileAuth.changed, object: nil, queue: .main) { [weak self] _ in
 			MainActor.assumeIsolated {
 				guard let self else { return }
