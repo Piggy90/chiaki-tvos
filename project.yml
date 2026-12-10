@@ -109,6 +109,8 @@ targets:
     dependencies:
       - framework: build/ChiakiCore.xcframework
         embed: false
+      - target: ChiakiTopShelf
+        embed: true
     info:
       path: tvOS/Info.plist
       properties:
@@ -117,6 +119,10 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
+        CFBundleURLTypes:
+          - CFBundleURLName: $(PRODUCT_BUNDLE_IDENTIFIER)
+            CFBundleURLSchemes:
+              - chiaki$(URL_SCHEME_SUFFIX)
         UIRequiredDeviceCapabilities:
           - arm64
         UIUserInterfaceStyle: Dark
@@ -133,10 +139,40 @@ targets:
         # de nightly-build overschrijft APP_VARIANT_SUFFIX/APP_DISPLAY_NAME op de xcodebuild-regel.
         APP_VARIANT_SUFFIX: ""
         APP_DISPLAY_NAME: Chiaki TV
+        # URL-scheme verschilt per variant, zodat de Top Shelf van de nightly de nightly-app opent.
+        URL_SCHEME_SUFFIX: ""
         PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).ChiakiRemoteTV$(APP_VARIANT_SUFFIX)
         TARGETED_DEVICE_FAMILY: "3"
         ARCHS: arm64
         # tvOS: gelaagd icoon + Top Shelf in tvOS/Assets.xcassets (scripts/make-tvos-icons.sh, bron Design/logo)
         ASSETCATALOG_COMPILER_APPICON_NAME: "App Icon & Top Shelf Image"
+        MARKETING_VERSION: "0.6.1"
+        CURRENT_PROJECT_VERSION: "10"
+
+  # tvOS Top Shelf-extensie: strook op het beginscherm met een snelstart (deep link chiaki…://play).
+  # v1 zonder App Group, zodat sideloaden met een gratis Apple ID blijft werken. Eigen bundle-ID per
+  # variant via APP_VARIANT_SUFFIX (…ChiakiRemoteTV[.nightly].topshelf), dus nightly en stabiel los.
+  ChiakiTopShelf:
+    type: app-extension
+    platform: tvOS
+    sources:
+      - TopShelf
+    info:
+      path: TopShelf/Info.plist
+      properties:
+        CFBundleName: $(PRODUCT_NAME)
+        CFBundleDisplayName: Chiaki TV Top Shelf
+        AppURLScheme: chiaki$(URL_SCHEME_SUFFIX)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.tv-services.topshelf
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ContentProvider
+    settings:
+      base:
+        PRODUCT_NAME: ChiakiTopShelf
+        APP_VARIANT_SUFFIX: ""
+        URL_SCHEME_SUFFIX: ""
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).ChiakiRemoteTV$(APP_VARIANT_SUFFIX).topshelf
+        TARGETED_DEVICE_FAMILY: "3"
+        ARCHS: arm64
         MARKETING_VERSION: "0.6.1"
         CURRENT_PROJECT_VERSION: "10"

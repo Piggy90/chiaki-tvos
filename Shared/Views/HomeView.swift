@@ -7,6 +7,7 @@ struct HomeView: View {
 	@Environment(HostStore.self) private var store
 	@Environment(AppSettings.self) private var settings
 	@Environment(LibraryStore.self) private var library
+	@Environment(DeepLinkRouter.self) private var router
 	@Environment(\.scenePhase) private var scenePhase
 	@State private var showingConsoles = false
 	@State private var showingSettings = false
@@ -46,12 +47,15 @@ struct HomeView: View {
 		.task {
 			await store.refreshAll()
 			await library.refresh()
+			consumeDeepLink()
 		}
+		.onChange(of: router.pending) { _, _ in consumeDeepLink() }
 		.onChange(of: scenePhase) { _, phase in
 			guard phase == .active else { return }
 			Task {
 				await store.refreshAll()
 				await library.refresh()
+				consumeDeepLink()
 			}
 		}
 		.sheet(isPresented: $showingConsoles) {
@@ -175,6 +179,22 @@ struct HomeView: View {
 
 	private static var version: String {
 		Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+	}
+
+	/// Voert een via deep link (Top Shelf) gevraagde actie uit. Bij "spelen" pas als de consoles
+	/// geladen zijn; anders blijft de actie staan en proberen we het na de refresh opnieuw.
+	private func consumeDeepLink() {
+		switch router.pending {
+		case .consoles:
+			router.pending = nil
+			showingConsoles = true
+		case .play:
+			guard let host = primaryHost else { return }
+			router.pending = nil
+			open(host)
+		case nil:
+			break
+		}
 	}
 
 	// MARK: - Spelen (zelfde gedrag als de lijst)

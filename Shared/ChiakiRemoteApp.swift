@@ -6,6 +6,7 @@ struct ChiakiRemoteApp: App {
 	@State private var store = HostStore()
 	@State private var settings = AppSettings()
 	@State private var library = LibraryStore()
+	@State private var router = DeepLinkRouter()
 	/// Welkomstscherm gezien (of overgeslagen); terug op false via Instellingen
 	@AppStorage("welcomeDone") private var welcomeDone = false
 
@@ -29,6 +30,8 @@ struct ChiakiRemoteApp: App {
 			.environment(store)
 			.environment(settings)
 			.environment(library)
+			.environment(router)
+			.onOpenURL { router.handle($0) }
 		}
 #if os(macOS)
 		.defaultSize(width: 1280, height: 760)
