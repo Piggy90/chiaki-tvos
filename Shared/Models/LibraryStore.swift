@@ -78,10 +78,15 @@ final class LibraryStore {
 			let played = try await PSNLibrary.playedGames()
 			games = played
 			let shelf = shelf
-			if let latest = shelf.first, banner?.titleID != latest.titleID {
-				banner = (try? await PSNLibrary.bannerArt(for: latest)) ?? nil
-			} else if shelf.isEmpty {
+			if shelf.isEmpty {
 				banner = nil
+			} else if banner == nil || !shelf.contains(where: { $0.titleID == banner?.titleID }) {
+				// Niet elke titel heeft gelaagde store-art; pak de eerste recente game die het wél heeft.
+				var found: BannerArt?
+				for game in shelf.prefix(6) {
+					if let art = try? await PSNLibrary.bannerArt(for: game) { found = art; break }
+				}
+				banner = found
 			}
 			updated = Date()
 			phase = .ready

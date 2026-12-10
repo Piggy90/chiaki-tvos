@@ -20,7 +20,7 @@ struct HomeView: View {
 			HomeBackground()
 			ScrollView(.vertical) {
 				VStack(alignment: .leading, spacing: 48) {
-					header
+					header.homeFocusSection()
 					if let host = primaryHost {
 						ConsoleBanner(
 							host: host,
@@ -31,6 +31,7 @@ struct HomeView: View {
 							play: { open(host) },
 							manage: { showingConsoles = true }
 						)
+						.homeFocusSection()
 						recent(on: host)
 					} else {
 						noConsole
@@ -137,6 +138,7 @@ struct HomeView: View {
 						.padding(.vertical, 24)
 					}
 					.scrollClipDisabled()
+					.homeFocusSection()
 				}
 			}
 		}
@@ -240,14 +242,17 @@ private struct ConsoleBanner: View {
 		.shadow(color: .black.opacity(0.4), radius: 30, y: 16)
 	}
 
-	/// Achtergrond, het personage rechts erover, het logo rechtsboven.
+	/// Achtergrond, het focale beeld rechts (personage of cover) en het logo rechtsboven.
+	/// Zonder store-art: de cover zacht als ambient-achtergrond én scherp als poster rechts,
+	/// zodat de banner ook dan gevuld oogt in plaats van een vage vlek.
 	private var artwork: some View {
 		GeometryReader { proxy in
 			ZStack(alignment: .trailing) {
 				RemoteImage(url: PSNLibrary.sized(art?.background ?? fallbackArt, width: 1920))
 					.frame(width: proxy.size.width, height: proxy.size.height)
 					.clipped()
-					.blur(radius: art == nil && fallbackArt != nil ? 30 : 0)
+					.blur(radius: hasStoreBackground ? 0 : 18)
+					.overlay(hasStoreBackground ? Color.clear : Color.black.opacity(0.25))
 				if let hero = art?.hero {
 					AsyncImage(url: PSNLibrary.sized(hero, width: 1200)) { image in
 						image.resizable().scaledToFit()
@@ -256,6 +261,16 @@ private struct ConsoleBanner: View {
 					}
 					.frame(height: proxy.size.height)
 					.padding(.trailing, proxy.size.width * 0.08)
+				} else if let cover = fallbackArt {
+					AsyncImage(url: PSNLibrary.sized(cover, width: 600)) { image in
+						image.resizable().scaledToFit()
+							.clipShape(RoundedRectangle(cornerRadius: 18))
+							.shadow(color: .black.opacity(0.5), radius: 20, y: 10)
+					} placeholder: {
+						Color.clear
+					}
+					.frame(height: proxy.size.height * 0.78)
+					.padding(.trailing, proxy.size.width * 0.10)
 				}
 				if let logo = art?.logo {
 					VStack {
@@ -272,6 +287,9 @@ private struct ConsoleBanner: View {
 			}
 		}
 	}
+
+	/// Of PlayStation echte gelaagde banner-art leverde (scherp tonen), of alleen de cover (fallback).
+	private var hasStoreBackground: Bool { art?.background != nil }
 
 	private var details: some View {
 		VStack(alignment: .leading, spacing: 18) {
@@ -448,6 +466,17 @@ private extension View {
 		buttonStyle(.card)
 #else
 		buttonStyle(.plain)
+#endif
+	}
+
+	/// Groepeert focusbare items zodat de focus-engine er betrouwbaar naartoe en vanaf springt.
+	/// Zonder dit blijft de focus in de horizontale games-rij hangen en kun je niet terug omhoog.
+	@ViewBuilder
+	func homeFocusSection() -> some View {
+#if os(tvOS)
+		focusSection()
+#else
+		self
 #endif
 	}
 }
